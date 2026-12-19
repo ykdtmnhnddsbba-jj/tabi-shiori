@@ -5,6 +5,16 @@ import json, re, sys, glob, os
 
 TIME = re.compile(r'^([01]\d|2[0-3]|24):[0-5]\d$')
 DEFAULTS = {'新しい予定', '新しいメモ', '宿の名前', '新しいしおり'}
+# 金額は載せない（娘たちも見るため）。URL 以外の文字列に金額があればエラー
+MONEY = re.compile(r'[0-9０-９][0-9０-９,，.]*\s*(円|万円)|[¥￥]\s*[0-9０-９]')
+
+def strings(o):
+    if isinstance(o, str): yield o
+    elif isinstance(o, list):
+        for x in o: yield from strings(x)
+    elif isinstance(o, dict):
+        for k, x in o.items():
+            if k not in ('ticket', 'url'): yield from strings(x)
 
 def mm(t):
     m = re.match(r'^(\d{1,2}):(\d{2})$', t or '')
@@ -65,6 +75,8 @@ def validate(t):
             if m is not None:
                 if last is not None and m < last: E(f'時刻が前の項目({lt})より早く、順序が逆')
                 last, lt = m, it['t']
+    for s_ in strings(t):
+        if not s_.startswith('http') and MONEY.search(s_): add('err', '全体', f"金額が書かれている（しおりに金額は載せない）: {s_[:40]}")
     if not t.get('packing'): add('warn', '全体', '持ち物が空')
     for m in t.get('memos') or []:
         nm = (m.get('title') or '').strip()

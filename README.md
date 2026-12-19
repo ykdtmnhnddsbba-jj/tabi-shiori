@@ -2,6 +2,7 @@
 
 静的サイト（GitHub Pages）。trips/<id>.json を追加し trips/index.json に1行足すと一覧に出ます。
 自宅住所は載せないこと（公開リポ）。
+**金額（チケット代・料金・ドリンク代などの数字）は載せないこと**（娘たちも見るため。2026-12-19 本人の指示）。`scripts/validate_trips.py` が金額をエラーにする。
 
 ## ローカルで確認してから公開する
 1. このリポジトリを Googleドライブの外（例 `C:\yutaro\App\tabi-shiori`）に clone する（Drive 内に `.git` を置かない）
